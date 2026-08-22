@@ -1,23 +1,26 @@
 import { google } from "googleapis";
 import { readFileSync, existsSync } from "fs";
 
-const TOKEN_PATH = "google-token.json";
-const CREDS_PATH = "google-credentials.json";
-
 function getAuth() {
-  if (!existsSync(CREDS_PATH)) {
-    throw new Error("Missing google-credentials.json — download it from Google Cloud Console");
-  }
-  if (!existsSync(TOKEN_PATH)) {
-    throw new Error("Missing google-token.json — run: npm run auth-google");
+  let creds, token;
+
+  if (process.env.GOOGLE_CREDENTIALS) {
+    creds = JSON.parse(process.env.GOOGLE_CREDENTIALS);
+    token = JSON.parse(process.env.GOOGLE_TOKEN);
+  } else {
+    if (!existsSync("google-credentials.json")) {
+      throw new Error("Missing google-credentials.json — download it from Google Cloud Console");
+    }
+    if (!existsSync("google-token.json")) {
+      throw new Error("Missing google-token.json — run: npm run auth-google");
+    }
+    creds = JSON.parse(readFileSync("google-credentials.json", "utf-8"));
+    token = JSON.parse(readFileSync("google-token.json", "utf-8"));
   }
 
-  const creds = JSON.parse(readFileSync(CREDS_PATH, "utf-8"));
   const { client_id, client_secret, redirect_uris } =
     creds.installed || creds.web;
   const auth = new google.auth.OAuth2(client_id, client_secret, redirect_uris[0]);
-
-  const token = JSON.parse(readFileSync(TOKEN_PATH, "utf-8"));
   auth.setCredentials(token);
   return auth;
 }
