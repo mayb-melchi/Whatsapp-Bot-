@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "start": "node index.js",
-    "auth-google": "node setup-google.js"
+    "auth-google": "node setup-google.js",
+    "export-auth": "node scripts/export-auth.js"
   },
   "dependencies": {
     "baileys": "^6.7.22",

@@ -1,12 +1,24 @@
 import { makeWASocket, useMultiFileAuthState, DisconnectReason } from "baileys";
 import pino from "pino";
 import qrcode from "qrcode-terminal";
+import { mkdirSync, writeFileSync } from "fs";
+import { join } from "path";
 import { extractTask } from "./gemini.js";
 import { saveTask } from "./db.js";
 import { addGoogleTask, addCalendarEvent } from "./google.js";
 
+function restoreAuth(authDir) {
+  if (!process.env.WHATSAPP_AUTH) return;
+  mkdirSync(authDir, { recursive: true });
+  const files = JSON.parse(Buffer.from(process.env.WHATSAPP_AUTH, "base64").toString());
+  for (const [name, content] of Object.entries(files)) {
+    writeFileSync(join(authDir, name), content);
+  }
+}
+
 export async function startBot() {
   const authDir = process.env.AUTH_DIR || "auth";
+  restoreAuth(authDir);
   const { state, saveCreds } = await useMultiFileAuthState(authDir);
   let selfChatId = null;
 
