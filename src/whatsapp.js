@@ -7,6 +7,7 @@ import { addGoogleTask, addCalendarEvent } from "./google.js";
 
 export async function startBot() {
   const { state, saveCreds } = await useMultiFileAuthState("auth");
+  let selfChatJid = null;
 
   const sock = makeWASocket({
     auth: state,
@@ -23,6 +24,9 @@ export async function startBot() {
     }
     if (connection === "open") {
       console.log("WhatsApp connected!");
+      const myJid = sock.user?.id;
+      const myNumber = myJid?.split(":")[0] || myJid?.split("@")[0];
+      selfChatJid = myNumber + "@s.whatsapp.net";
     }
     if (connection === "close") {
       const statusCode =
@@ -39,9 +43,6 @@ export async function startBot() {
   sock.ev.on("messages.upsert", async ({ messages, type }) => {
     if (type !== "notify") return;
 
-    const myJid = sock.user?.id;
-    const myNumber = myJid?.split(":")[0] || myJid?.split("@")[0];
-    const selfJid = myNumber + "@s.whatsapp.net";
     const myLid = sock.user?.lid;
 
     for (const msg of messages) {
@@ -49,9 +50,8 @@ export async function startBot() {
 
       const chat = msg.key.remoteJid;
       const isSelfChat =
-        chat === selfJid ||
-        (myLid && chat === myLid) ||
-        chat.endsWith("@lid");
+        chat === selfChatJid ||
+        (myLid && chat === myLid);
 
       if (!isSelfChat) continue;
 
@@ -73,10 +73,8 @@ export async function startBot() {
             console.error("Google sync failed:", gErr.message);
           }
 
-          const duePart = task.due_date ? ` (due ${task.due_date})` : "";
-          const calPart = task.due_date ? " | 📅 Added to Calendar" : "";
           await sock.sendMessage(chat, {
-            text: `✅ Logged: ${task.description}${duePart}${calPart}`,
+            react: { text: "✅", key: msg.key },
           });
         }
       } catch (err) {
