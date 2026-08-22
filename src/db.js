@@ -1,7 +1,10 @@
 import initSqlJs from "sql.js";
 import { readFileSync, writeFileSync, existsSync } from "fs";
 
-const DB_PATH = "tasks.db";
+import { join } from "path";
+
+const DATA_DIR = process.env.DATA_DIR || ".";
+const DB_PATH = join(DATA_DIR, "tasks.db");
 
 let db;
 

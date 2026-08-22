@@ -6,7 +6,8 @@ import { saveTask } from "./db.js";
 import { addGoogleTask, addCalendarEvent } from "./google.js";
 
 export async function startBot() {
-  const { state, saveCreds } = await useMultiFileAuthState("auth");
+  const authDir = process.env.AUTH_DIR || "auth";
+  const { state, saveCreds } = await useMultiFileAuthState(authDir);
   let selfChatId = null;
 
   const sock = makeWASocket({
